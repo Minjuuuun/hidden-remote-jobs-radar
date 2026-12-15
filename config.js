@@ -1,1 +1,1 @@
-window.WHOP_PRO_URL = ""; // Paste the HTTPS Whop product link here.
+window.WHOP_PRO_URL = "https://kdataworks.gumroad.com/l/yuoafl";
