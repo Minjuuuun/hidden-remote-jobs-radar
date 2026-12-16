@@ -1,6 +1,20 @@
-if (/^https:\/\/(?:www\.)?whop\.com\/[^\s]+$/i.test(window.WHOP_PRO_URL)) {
+const BLOCKED_PRODUCTS = ['yuoafl'] // one-time $19 PDF, not the monthly feed
+function checkoutUrl(value) {
+  try {
+    const url = new URL(value || '')
+    const slug = url.pathname.split('/').pop()
+    const host = url.hostname.toLowerCase()
+    if (url.protocol !== 'https:' || url.username || url.password) return null
+    if (host !== 'gumroad.com' && !host.endsWith('.gumroad.com')) return null
+    if (!/^\/l\/[A-Za-z0-9_-]+$/.test(url.pathname) || /placeholder/i.test(slug)) return null
+    if (BLOCKED_PRODUCTS.includes(slug)) return null
+    return url
+  } catch { return null }
+}
+const checkout = window.SALE_ENABLED === true ? checkoutUrl(window.PRO_CHECKOUT_URL) : null
+if (checkout) {
   for (const link of document.querySelectorAll('[data-pro]')) {
-    const url = new URL(window.WHOP_PRO_URL)
+    const url = new URL(checkout.href)
     for (const [key, value] of Object.entries({source:'ghpages', medium:'seo',
       campaign:document.body.dataset.page, content:link.dataset.pro})) {
       url.searchParams.set('utm_' + key, value)
@@ -8,7 +22,8 @@ if (/^https:\/\/(?:www\.)?whop\.com\/[^\s]+$/i.test(window.WHOP_PRO_URL)) {
     link.href = url.href
     link.removeAttribute('aria-disabled')
   }
-  document.querySelector('#pro small').textContent = 'Checkout through Whop.'
+  const note = document.querySelector('#pro small')
+  if (note) note.textContent = 'Secure checkout on Gumroad. Cancel anytime.'
 }
 const input = document.querySelector('input')
 if (input) {
